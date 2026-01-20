@@ -52,7 +52,6 @@ require_once 'includes/session.php';
                 $product_count++;
                 $is_new = $product_count <= 3;
                 $img = $p['image_local'] ? str_replace('\\', '/', $p['image_local']) : 'https://via.placeholder.com/300?text=No+Image';
-        ?>
             
             // Fetch Colors
             $c_stmt = $pdo->prepare("SELECT * FROM product_colors WHERE product_id = ?");
@@ -60,7 +59,7 @@ require_once 'includes/session.php';
             $colors = $c_stmt->fetchAll();
             $has_colors = count($colors) > 0;
             $unique_id = 'prod-' . $p['id'];
-            $is_out_of_stock = $p['stock'] == 0;
+            $is_out_of_stock = $p['stock'] <= 0;
         ?>
         <div class="col-md-3">
             <div class="card h-100">
