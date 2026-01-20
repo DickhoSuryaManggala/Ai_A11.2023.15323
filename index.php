@@ -190,8 +190,8 @@
     
     <div class="row g-4">
         <?php
-        require_once 'includes/db.php';
         try {
+            require_once 'includes/db.php';
             $stmt = $pdo->query("SELECT * FROM products ORDER BY id DESC LIMIT 4");
             while ($p = $stmt->fetch()) {
                 $img = $p['image_local'] ? str_replace('\\', '/', $p['image_local']) : 'https://via.placeholder.com/300?text=No+Image';

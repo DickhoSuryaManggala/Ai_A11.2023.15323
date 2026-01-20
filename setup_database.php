@@ -1,6 +1,5 @@
 <?php
 // setup_database.php
-require_once 'includes/db.php';
 
 function runSqlFile($pdo, $sqlFile) {
     if (!file_exists($sqlFile)) {
@@ -36,6 +35,8 @@ function runSqlFile($pdo, $sqlFile) {
 }
 
 try {
+    require_once 'includes/db.php';
+
     echo "<h1>Database Setup</h1>";
     echo "Connected to database successfully.<br>";
 

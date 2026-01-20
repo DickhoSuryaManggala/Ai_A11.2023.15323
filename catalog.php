@@ -42,13 +42,15 @@
     
     <div class="row g-4">
         <?php
-        require_once 'includes/db.php';
-        $stmt = $pdo->query("SELECT * FROM products ORDER BY id DESC");
-        $product_count = 0;
-        while ($p = $stmt->fetch()) {
-            $product_count++;
-            $is_new = $product_count <= 3;
-            $img = $p['image_local'] ? str_replace('\\', '/', $p['image_local']) : 'https://via.placeholder.com/300?text=No+Image';
+        try {
+            require_once 'includes/db.php';
+            $stmt = $pdo->query("SELECT * FROM products ORDER BY id DESC");
+            $product_count = 0;
+            while ($p = $stmt->fetch()) {
+                $product_count++;
+                $is_new = $product_count <= 3;
+                $img = $p['image_local'] ? str_replace('\\', '/', $p['image_local']) : 'https://via.placeholder.com/300?text=No+Image';
+        ?>
             
             // Fetch Colors
             $c_stmt = $pdo->prepare("SELECT * FROM product_colors WHERE product_id = ?");
@@ -197,7 +199,12 @@
                 </div>
             </div>
         </div>
-        <?php } ?>
+        <?php 
+            }
+        } catch (Exception $e) {
+             echo '<div class="col-12 text-center py-5"><i class="fas fa-exclamation-triangle text-warning display-1 mb-3"></i><h3>Terjadi Kesalahan</h3><p>Gagal memuat katalog produk.</p><small class="text-muted">'.$e->getMessage().'</small></div>';
+        }
+        ?>
     </div>
 </div>
 

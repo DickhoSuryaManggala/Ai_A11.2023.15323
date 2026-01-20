@@ -5,12 +5,15 @@ error_reporting(E_ALL);
 ini_set('display_errors', 0);
 
 session_start();
-require_once 'includes/db.php';
-require_once 'includes/openai.php';
 
-header('Content-Type: application/json');
+try {
+    require_once 'includes/db.php';
+    require_once 'includes/openai.php';
 
-$action = $_POST['action'] ?? '';
+    header('Content-Type: application/json');
+
+    $action = $_POST['action'] ?? '';
+
 
 if ($action === 'chat') {
     $message = $_POST['message'] ?? '';
@@ -388,5 +391,9 @@ if ($action === 'buy') {
         echo json_encode(['status' => 'error', 'message' => 'Yah, sayang sekali stoknya habis Kak... 😢 Coba cek model lain ya!']);
     }
     exit;
+}
+} catch (Exception $e) {
+    http_response_code(500);
+    echo json_encode(['reply' => 'Maaf, sistem sedang sibuk. (Error: ' . $e->getMessage() . ')', 'status' => 'error']);
 }
 ?>
