@@ -201,7 +201,7 @@
         </div>
         <?php 
             }
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
              echo '<div class="col-12 text-center py-5"><i class="fas fa-exclamation-triangle text-warning display-1 mb-3"></i><h3>Terjadi Kesalahan</h3><p>Gagal memuat katalog produk.</p><small class="text-muted">'.$e->getMessage().'</small></div>';
         }
         ?>

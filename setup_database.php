@@ -54,7 +54,7 @@ try {
 
 } catch (PDOException $e) {
     die("Setup Error: " . $e->getMessage());
-} catch (Exception $e) {
+} catch (Throwable $e) {
     die("Error: " . $e->getMessage());
 }
 ?>

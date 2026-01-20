@@ -343,7 +343,7 @@
         </div>
         <?php 
             }
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             echo '<div class="col-12 text-center text-muted"><p>Belum ada produk atau terjadi kesalahan database.</p><small>'.$e->getMessage().'</small></div>';
         }
         ?>

@@ -23,4 +23,4 @@ try {
     // Jangan die() di production, throw exception agar bisa ditangkap
     throw new PDOException("Database connection failed: " . $e->getMessage());
 }
-?>
+
