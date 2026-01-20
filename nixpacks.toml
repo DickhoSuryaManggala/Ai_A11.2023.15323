@@ -1,5 +1,5 @@
 [phases.setup]
-nixPkgs = ["php81", "php81Extensions.pdo", "php81Extensions.pdo_mysql", "php81Extensions.curl", "php81Extensions.openssl", "php81Packages.composer"]
+nixPkgs = ["php82", "php82Extensions.pdo", "php82Extensions.pdo_mysql", "php82Extensions.curl", "php82Extensions.openssl", "php82Packages.composer"]
 
 [phases.build]
 cmds = ["composer install --no-dev --optimize-autoloader"]
