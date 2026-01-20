@@ -1,4 +1,12 @@
-<?php session_start(); ?>
+<?php 
+// Pastikan session path writable
+if (session_status() == PHP_SESSION_NONE) {
+    if (!is_writable(session_save_path())) {
+       session_save_path('/tmp');
+    }
+    session_start();
+}
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>

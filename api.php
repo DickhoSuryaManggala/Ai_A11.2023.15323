@@ -4,7 +4,12 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 0);
 
-session_start();
+if (session_status() == PHP_SESSION_NONE) {
+    if (!is_writable(session_save_path())) {
+       session_save_path('/tmp');
+    }
+    session_start();
+}
 
 try {
     require_once 'includes/db.php';
