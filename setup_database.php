@@ -2,50 +2,58 @@
 // setup_database.php
 require_once 'includes/db.php';
 
+function runSqlFile($pdo, $sqlFile) {
+    if (!file_exists($sqlFile)) {
+        throw new Exception("SQL file not found: $sqlFile");
+    }
+
+    $sql = file_get_contents($sqlFile);
+    
+    // Remove comments
+    $lines = explode("\n", $sql);
+    $cleanSql = "";
+    foreach ($lines as $line) {
+        $line = trim($line);
+        if ($line && strpos($line, '--') !== 0 && strpos($line, '/*') !== 0) {
+            $cleanSql .= $line . "\n";
+        }
+    }
+
+    // Split by semicolon
+    $queries = explode(';', $cleanSql);
+
+    foreach ($queries as $query) {
+        $query = trim($query);
+        if (!empty($query)) {
+            try {
+                $pdo->exec($query);
+            } catch (PDOException $e) {
+                // Ignore "table already exists" errors or similar warnings
+                echo "Note: " . $e->getMessage() . "<br>";
+            }
+        }
+    }
+}
+
 try {
+    echo "<h1>Database Setup</h1>";
     echo "Connected to database successfully.<br>";
 
-    // 1. Create Tables
-    // Products Table
-    $pdo->exec("CREATE TABLE IF NOT EXISTS products (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        brand VARCHAR(255),
-        model_hp VARCHAR(255),
-        name VARCHAR(255),
-        price DECIMAL(10, 2),
-        stock INT DEFAULT 0,
-        description TEXT,
-        image_local VARCHAR(255),
-        link_marketplace VARCHAR(255)
-    )");
-    echo "Table 'products' checked/created.<br>";
+    // Check if tables already exist
+    $stmt = $pdo->query("SHOW TABLES LIKE 'products'");
+    if ($stmt->rowCount() > 0) {
+        echo "Tables already exist. Skipping import.<br>";
+    } else {
+        echo "Importing database from toko_casing.sql...<br>";
+        runSqlFile($pdo, __DIR__ . '/toko_casing.sql');
+        echo "Database imported successfully!<br>";
+    }
 
-    // Product Colors Table
-    $pdo->exec("CREATE TABLE IF NOT EXISTS product_colors (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        product_id INT,
-        name VARCHAR(255),
-        image_local VARCHAR(255),
-        FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
-    )");
-    echo "Table 'product_colors' checked/created.<br>";
-
-    // Testimonials Table (Added based on submit_testimonial.php)
-    $pdo->exec("CREATE TABLE IF NOT EXISTS testimonials (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        name VARCHAR(255),
-        location VARCHAR(255),
-        ip_address VARCHAR(45),
-        rating INT,
-        comment TEXT,
-        avatar VARCHAR(255),
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    )");
-    echo "Table 'testimonials' checked/created.<br>";
-
-    echo "Setup completed successfully!";
+    echo "Setup completed!";
 
 } catch (PDOException $e) {
     die("Setup Error: " . $e->getMessage());
+} catch (Exception $e) {
+    die("Error: " . $e->getMessage());
 }
 ?>
