@@ -340,7 +340,12 @@
                 </div>
             </div>
         </div>
-        <?php } ?>
+        <?php 
+            }
+        } catch (Exception $e) {
+            echo '<div class="col-12 text-center text-muted"><p>Belum ada produk atau terjadi kesalahan database.</p><small>'.$e->getMessage().'</small></div>';
+        }
+        ?>
     </div>
 </div>
 
