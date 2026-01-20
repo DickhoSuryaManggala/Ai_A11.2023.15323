@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once 'includes/session.php';
 
 if (isset($_POST['login'])) {
     $password = $_POST['password'];

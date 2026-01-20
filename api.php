@@ -4,12 +4,7 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 0);
 
-if (session_status() == PHP_SESSION_NONE) {
-    if (!is_writable(session_save_path())) {
-       session_save_path('/tmp');
-    }
-    session_start();
-}
+require_once 'includes/session.php';
 
 try {
     require_once 'includes/db.php';
