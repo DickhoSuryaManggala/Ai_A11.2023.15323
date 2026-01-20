@@ -2,7 +2,7 @@
     "name": "moonko/shop",
     "description": "Moonko Shop AI Casing",
     "require": {
-        "php": ">=8.0",
+        "php": ">=8.2",
         "ext-pdo": "*",
         "ext-curl": "*"
     }
