@@ -351,6 +351,33 @@ if ($action === 'chat') {
         $_SESSION['chat_history'] = [];
     }
 
+    // Fetch Shop Settings for AI Context
+    try {
+        $shop_settings_stmt = $pdo->query("SELECT * FROM shop_settings");
+        $shop_info = [];
+        while ($row = $shop_settings_stmt->fetch()) {
+            $shop_info[$row['setting_key']] = $row['setting_value'];
+        }
+        
+        $shop_address = $shop_info['shop_address'] ?? 'Jakarta Pusat';
+        $whatsapp_number = $shop_info['whatsapp_number'] ?? '6283866940813';
+        $is_online_only = ($shop_info['is_online_only'] ?? '0') == '1';
+        
+        $shop_context_str = "\n\n[INFORMASI TOKO PENTING]\n";
+        $shop_context_str .= "Gunakan informasi ini jika user bertanya tentang lokasi atau kontak:\n";
+        if ($is_online_only) {
+            $shop_context_str .= "- Status: Toko Online (Tidak ada toko fisik untuk belanja langsung).\n";
+            $shop_context_str .= "- Lokasi Gudang: $shop_address (Hanya untuk pengiriman).\n";
+        } else {
+            $shop_context_str .= "- Alamat Toko Fisik: $shop_address\n";
+        }
+        $shop_context_str .= "- Kontak WhatsApp Admin: $whatsapp_number\n";
+        
+        $product_context .= $shop_context_str;
+    } catch (Exception $e) {
+        // Ignore settings fetch error, proceed with defaults
+    }
+
     // Retrieve history (up to last 6 messages / 3 turns to keep context relevant but token usage low)
     $history_limit = 6;
     $chat_history_for_api = array_slice($_SESSION['chat_history'], -$history_limit);

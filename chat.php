@@ -1,4 +1,19 @@
-<?php require_once 'includes/session.php'; ?>
+<?php 
+require_once 'includes/session.php';
+require_once 'includes/db.php';
+
+// Fetch Shop Settings
+try {
+    $stmt = $pdo->query("SELECT * FROM shop_settings");
+    $settings = [];
+    while ($row = $stmt->fetch()) {
+        $settings[$row['setting_key']] = $row['setting_value'];
+    }
+    $whatsapp_number = $settings['whatsapp_number'] ?? '6283866940813';
+} catch (Exception $e) {
+    $whatsapp_number = '6283866940813';
+}
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -114,6 +129,7 @@
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+    const WHATSAPP_NUMBER = "<?= $whatsapp_number ?>";
     let currentProducts = {};
 
     // Auto-hide Navbar based on cursor position
@@ -195,7 +211,7 @@
                                 <div class="d-grid gap-1">
                                     <button class="btn btn-sm btn-outline-primary rounded-pill" onclick="showDetail(${p.id})">Detail</button>
                                     <a href="${link}" target="_blank" class="btn btn-sm btn-primary rounded-pill"><i class="fas fa-shopping-bag me-1"></i> Beli via Marketplace</a>
-                                    <a href="https://wa.me/6283866940813?text=Halo%20Mimin,%20saya%20mau%20pesan%20${encodeURIComponent(p.name)}%20(ID:${p.id})%20ini%20dong!" target="_blank" class="btn btn-sm btn-success rounded-pill"><i class="fab fa-whatsapp me-1"></i> Beli via WA</a>
+                                    <a href="https://wa.me/${WHATSAPP_NUMBER}?text=Halo%20Mimin,%20saya%20mau%20pesan%20${encodeURIComponent(p.name)}%20(ID:${p.id})%20ini%20dong!" target="_blank" class="btn btn-sm btn-success rounded-pill"><i class="fab fa-whatsapp me-1"></i> Beli via WA</a>
                                 </div>
                             </div>
                         </div>

@@ -15,8 +15,35 @@ require_once 'includes/db.php';
 
 $message = '';
 
+// Fetch Settings
+$stmt = $pdo->query("SELECT * FROM shop_settings");
+$settings = [];
+while ($row = $stmt->fetch()) {
+    $settings[$row['setting_key']] = $row['setting_value'];
+}
+$shop_address = $settings['shop_address'] ?? '';
+$is_online_only = ($settings['is_online_only'] ?? '0') == '1';
+$whatsapp_number = $settings['whatsapp_number'] ?? '6283866940813';
+
 // Handle Form Submit
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isset($_POST['save_settings'])) {
+        $addr = $_POST['shop_address'];
+        $online = isset($_POST['is_online_only']) ? '1' : '0';
+        $wa = $_POST['whatsapp_number'];
+        $wa = preg_replace('/[^0-9]/', '', $wa); // Clean number
+        
+        $pdo->prepare("REPLACE INTO shop_settings (setting_key, setting_value) VALUES ('shop_address', ?)")->execute([$addr]);
+        $pdo->prepare("REPLACE INTO shop_settings (setting_key, setting_value) VALUES ('is_online_only', ?)")->execute([$online]);
+        $pdo->prepare("REPLACE INTO shop_settings (setting_key, setting_value) VALUES ('whatsapp_number', ?)")->execute([$wa]);
+        
+        $message = "Pengaturan berhasil disimpan!";
+        // Refresh vars
+        $shop_address = $addr;
+        $is_online_only = $online == '1';
+        $whatsapp_number = $wa;
+    }
+
     if (isset($_POST['add_product'])) {
         $brand = $_POST['brand'];
         $model = $_POST['model'];
@@ -101,6 +128,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php if ($message): ?>
         <div class="alert alert-success rounded-pill shadow-sm"><?= $message ?></div>
     <?php endif; ?>
+
+    <ul class="nav nav-tabs mb-4" id="adminTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="products-tab" data-bs-toggle="tab" data-bs-target="#products" type="button" role="tab">Manajemen Produk</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="settings-tab" data-bs-toggle="tab" data-bs-target="#settings" type="button" role="tab">Pengaturan Toko</button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="adminTabContent">
+        <div class="tab-pane fade show active" id="products" role="tabpanel">
 
     <div class="row g-4">
         <!-- Form Tambah Produk -->
@@ -257,6 +296,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
         </div>
     </div>
+        </div>
+
+        <div class="tab-pane fade" id="settings" role="tabpanel">
+            <div class="card shadow-sm rounded-4 border-0">
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-bold mb-4">Pengaturan Alamat Toko</h5>
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Alamat Fisik Toko</label>
+                            <textarea name="shop_address" class="form-control" rows="3"><?= htmlspecialchars($shop_address) ?></textarea>
+                            <div class="form-text">Alamat ini akan ditampilkan di footer website.</div>
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="is_online_only" name="is_online_only" <?= $is_online_only ? 'checked' : '' ?>>
+                            <label class="form-check-label" for="is_online_only">Hanya Toko Online (Sembunyikan Alamat)</label>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nomor WhatsApp</label>
+                            <input type="text" name="whatsapp_number" class="form-control" value="<?= htmlspecialchars($whatsapp_number) ?>">
+                            <div class="form-text">Format: 628xxxxxxxx (Gunakan kode negara, tanpa + atau spasi).</div>
+                        </div>
+                        <button type="submit" name="save_settings" class="btn btn-primary rounded-pill px-4">Simpan Pengaturan</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

@@ -1,5 +1,18 @@
 <?php 
 require_once 'includes/session.php';
+require_once 'includes/db.php';
+
+// Fetch Shop Settings
+try {
+    $stmt = $pdo->query("SELECT * FROM shop_settings");
+    $settings = [];
+    while ($row = $stmt->fetch()) {
+        $settings[$row['setting_key']] = $row['setting_value'];
+    }
+    $whatsapp_number = $settings['whatsapp_number'] ?? '6283866940813';
+} catch (Exception $e) {
+    $whatsapp_number = '6283866940813';
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -234,7 +247,7 @@ function changeModalImage(id, src, element) {
 </div>
 
 <!-- Floating WhatsApp Button -->
-<a href="https://wa.me/6283866940813?text=Halo%20Mimin,%20saya%20mau%20pesan%20casing%20dari%20Katalog%20dong!" target="_blank" class="floating-wa shadow-lg">
+<a href="https://wa.me/<?= $whatsapp_number ?>?text=Halo%20Mimin,%20saya%20mau%20pesan%20casing%20dari%20Katalog%20dong!" target="_blank" class="floating-wa shadow-lg">
     <i class="fab fa-whatsapp"></i>
     <span class="notification-badge">1</span>
 </a>

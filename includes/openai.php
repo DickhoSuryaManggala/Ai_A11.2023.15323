@@ -1,6 +1,26 @@
 <?php
 // includes/openai.php
 
+// Simple .env parser fallback for Localhost
+if (!getenv('OPENAI_API_KEY') && file_exists(__DIR__ . '/../.env')) {
+    $lines = file(__DIR__ . '/../.env', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    foreach ($lines as $line) {
+        if (strpos(trim($line), '#') === 0) continue;
+        if (strpos($line, '=') === false) continue;
+        list($name, $value) = explode('=', $line, 2);
+        $name = trim($name);
+        $value = trim($value);
+        // Remove quotes if present
+        $value = trim($value, '"\'');
+        
+        if (!array_key_exists($name, $_SERVER) && !array_key_exists($name, $_ENV)) {
+            putenv(sprintf('%s=%s', $name, $value));
+            $_ENV[$name] = $value;
+            $_SERVER[$name] = $value;
+        }
+    }
+}
+
 function call_openai($user_message, $product_context, $chat_history = []) {
     // Priority: Environment Variable -> Hardcoded (Backup)
     // NOTE: This is a placeholder key. In production, always use environment variables.
@@ -86,7 +106,11 @@ PENTING - Konteks Data:
     if (isset($result['choices'][0]['message']['content'])) {
         return $result['choices'][0]['message']['content'];
     } else {
-        return 'Maaf, saya sedang gangguan. Coba lagi nanti.';
+        // Debugging: Return error message from OpenAI if available
+        if (isset($result['error']['message'])) {
+            return 'OpenAI Error: ' . $result['error']['message'];
+        }
+        return 'Maaf, saya sedang gangguan. Coba lagi nanti. (Response: ' . $response . ')';
     }
 }
 ?>

@@ -1,5 +1,22 @@
 <?php 
 require_once 'includes/session.php';
+require_once 'includes/db.php';
+
+// Fetch Shop Settings
+try {
+    $stmt = $pdo->query("SELECT * FROM shop_settings");
+    $settings = [];
+    while ($row = $stmt->fetch()) {
+        $settings[$row['setting_key']] = $row['setting_value'];
+    }
+    $shop_address = $settings['shop_address'] ?? 'Jakarta';
+    $is_online_only = ($settings['is_online_only'] ?? '0') == '1';
+    $whatsapp_number = $settings['whatsapp_number'] ?? '6283866940813';
+} catch (Exception $e) {
+    $shop_address = 'Jakarta';
+    $is_online_only = false;
+    $whatsapp_number = '6283866940813';
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -103,7 +120,7 @@ require_once 'includes/session.php';
                     <a href="catalog.php" class="btn btn-primary btn-lg rounded-pill shadow-lg px-5 py-3">
                         <i class="fas fa-shopping-bag me-2"></i>Belanja Sekarang
                     </a>
-                    <a href="https://wa.me/6283866940813?text=Halo%20Mimin,%20saya%20mau%20tanya%20stok%20casing%20HP..." target="_blank" class="btn btn-success btn-lg rounded-pill shadow-lg px-4 py-3">
+                    <a href="https://wa.me/<?= $whatsapp_number ?>?text=Halo%20Mimin,%20saya%20mau%20tanya%20stok%20casing%20HP..." target="_blank" class="btn btn-success btn-lg rounded-pill shadow-lg px-4 py-3">
                         <i class="fab fa-whatsapp me-2"></i>Tanya Mimin
                     </a>
                     <a href="chat.php" class="btn btn-outline-light btn-lg rounded-pill px-4 py-3">
@@ -511,9 +528,15 @@ function changeModalImage(id, src, element) {
             <div class="col-md-2 mb-4">
                 <h5 class="fw-bold mb-3">Kontak</h5>
                 <ul class="list-unstyled text-white-50 small">
-                    <li class="mb-2"><i class="fas fa-map-marker-alt me-2"></i> Jakarta</li>
+                    <li class="mb-2">
+                        <?php if ($is_online_only): ?>
+                            <i class="fas fa-store me-2"></i> Online Store
+                        <?php else: ?>
+                            <i class="fas fa-map-marker-alt me-2"></i> <?= htmlspecialchars($shop_address) ?>
+                        <?php endif; ?>
+                    </li>
                     <li class="mb-2"><i class="fas fa-envelope me-2"></i> support@tokocasing.id</li>
-                    <li class="mb-2"><i class="fab fa-whatsapp me-2"></i> +62 838-6694-0813</li>
+                    <li class="mb-2"><i class="fab fa-whatsapp me-2"></i> +<?= htmlspecialchars($whatsapp_number) ?></li>
                 </ul>
             </div>
             <div class="col-md-2 mb-4">
@@ -541,7 +564,7 @@ function changeModalImage(id, src, element) {
 </footer>
 
 <!-- Floating WhatsApp Button -->
-<a href="https://wa.me/6283866940813?text=Halo%20Mimin,%20mau%20tanya%20promo%20hari%20ini%20dong!" target="_blank" class="floating-wa shadow-lg">
+<a href="https://wa.me/<?= $whatsapp_number ?>?text=Halo%20Mimin,%20mau%20tanya%20promo%20hari%20ini%20dong!" target="_blank" class="floating-wa shadow-lg">
     <i class="fab fa-whatsapp"></i>
     <span class="notification-badge">1</span>
 </a>
